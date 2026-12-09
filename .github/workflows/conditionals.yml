@@ -1,0 +1,68 @@
+# Goal:
+# Learn how to control GitHub Actions workflow execution
+# using conditional expressions.
+# Run steps based on branch names, handle failed steps,
+# restrict jobs to push events, and understand
+# continue-on-error behavior.
+
+name: Conditionals Demo
+
+on: 
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  conditional-steps:
+    runs-on: ubuntu-latest
+
+    steps:
+    # Step 1 : Run only on main branch
+      - name: Run Only on main
+        if:  github.ref == 'refs/heads/main'
+        run: echo "This steps runs only on main branch"
+
+
+    # step 2: Simulate a failure
+      - name: Simulate failure
+        id: failure-step
+        run: |
+          echo "Simulating an error......."
+          exit 1
+
+    # step 3 : Run only when previous step fails
+
+      - name: Handle Previous Step failure
+        if: failure()
+        run: echo "Previous step failed! Handling the error."
+
+    # step 4: Continue workflow despite failure
+
+      - name: Continue on error
+        id: optional-step
+        continue-on-error: true
+        run: |
+          echo "This step will fail, but workflow continues"
+          exit 1
+
+    # step 5: Verify workflow continues
+
+      - name: Final Step
+        run: echo "Workflow continued Successfully!"
+  
+  push-only-job:
+    runs-on: ubuntu-latest
+
+    # run this job only on push events
+
+    if: github.event_name == 'push'
+
+    steps:
+      - name: Push Event Confirmation
+        run: echo " This job runs only on push events"
+
