@@ -1,0 +1,56 @@
+# Goal:
+# Build a smart GitHub Actions pipeline that runs linting
+# and testing jobs in parallel on every branch push.
+# After both jobs complete, execute a summary job that
+# identifies whether the push was made to the main or a
+# feature branch and displays the latest commit message.
+
+name: Smart pipeline
+
+on:
+  push:
+    branches:
+      - '**'
+  workflow_dispatch:
+
+jobs:
+  lint:
+    name: Lint code 
+    runs-on: ubuntu-latest
+
+    steps: 
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Run Lint
+        run: echo " Running lint checks....."
+
+  test:
+    name: Test Application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Run Tests
+        run: echo "Running application tests....."
+
+  summary:
+    name: Pipeline summary
+    runs-on: ubuntu-latest
+
+    needs: [lint, test]
+
+    steps:
+      - name: Identify branch
+        run: |
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            echo "This is a main branch push"
+          else
+            echo "This is a feature branch push"
+          fi
+
+      - name: Print Commit message
+        run: |
+          echo "Commit Message: ${{ github.event.head_commit.message }}"
