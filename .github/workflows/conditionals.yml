@@ -1,3 +1,4 @@
+
 # Goal:
 # Learn how to control GitHub Actions workflow execution
 # using conditional expressions.
@@ -7,14 +8,15 @@
 
 name: Conditionals Demo
 
-on: 
+on:
   push:
     branches:
       - main
-      - develop
+
   pull_request:
     branches:
       - main
+
   workflow_dispatch:
 
 jobs:
@@ -22,47 +24,41 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    # Step 1 : Run only on main branch
-      - name: Run Only on main
-        if:  github.ref == 'refs/heads/main'
-        run: echo "This steps runs only on main branch"
+      # Step 1: Run only on main branch
+      - name: Run Only on Main
+        if: github.ref == 'refs/heads/main'
+        run: echo "This step runs only on main branch"
 
-
-    # step 2: Simulate a failure
-      - name: Simulate failure
+      # Step 2: Simulate a failure
+      - name: Simulate Failure
         id: failure-step
         run: |
-          echo "Simulating an error......."
+          echo "Simulating an error..."
           exit 1
 
-    # step 3 : Run only when previous step fails
-
-      - name: Handle Previous Step failure
+      # Step 3: Run only when previous step fails
+      - name: Handle Previous Step Failure
         if: failure()
         run: echo "Previous step failed! Handling the error."
 
-    # step 4: Continue workflow despite failure
-
-      - name: Continue on error
+      # Step 4: Continue despite failure
+      - name: Continue on Error
         id: optional-step
         continue-on-error: true
         run: |
           echo "This step will fail, but workflow continues"
           exit 1
 
-    # step 5: Verify workflow continues
-
+      # Step 5: Verify workflow continues
       - name: Final Step
-        run: echo "Workflow continued Successfully!"
-  
+        run: echo "Workflow continued successfully!"
+
   push-only-job:
     runs-on: ubuntu-latest
 
-    # run this job only on push events
-
+    # Run this job only on push events
     if: github.event_name == 'push'
 
     steps:
       - name: Push Event Confirmation
-        run: echo " This job runs only on push events"
-
+        run: echo "This job runs only on push events"
