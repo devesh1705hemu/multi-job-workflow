@@ -1,0 +1,43 @@
+# Goal:
+# Understand how to define and access environment variables
+# at workflow, job, and step levels in GitHub Actions.
+# Also learn how to use GitHub context variables to retrieve
+# information such as the commit SHA and workflow actor.
+
+
+name: Environment Variables Demo
+
+on: 
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+
+env:
+    APP_NAME: myapp
+
+jobs:
+  environment-demo:
+    runs-on: ubuntu-latest
+
+    env:
+      ENVIRONMENT: staging
+
+    steps:
+      - name: Display Environment Variables
+        env:
+          VERSION: 1.0.0
+
+        run: |
+          echo "Application Name: $APP_NAME"
+          echo "Environment: $ENVIRONMENT"
+          echo "Version: $VERSION"
+      
+      - name: Display Github Context Variables
+        run: |
+          echo "Commit SHA: $GITHUB_SHA"
+          echo "Triggered By: $GITHUB_ACTOR"
+
+    
+
